@@ -2,19 +2,16 @@ package com.temnaarea.app.printer.escpos
 
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
-import java.text.Normalizer
 
 class EscPosBuilder(private val paperWidthMm: Int = 58) {
 
     private val outputStream = ByteArrayOutputStream()
     
-    // Character width for standard font: 32 chars for 58mm, 48 chars for 80mm
     val maxCharsPerLine: Int = if (paperWidthMm >= 80) 48 else 32
 
     private var charset: Charset = Charset.forName("CP860")
 
     init {
-        // Try CP860 first (Standard Portuguese), fallback to CP850 / ISO-8859-1
         try {
             charset = Charset.forName("CP860")
         } catch (e: Exception) {
@@ -108,10 +105,6 @@ class EscPosBuilder(private val paperWidthMm: Int = 58) {
         return hr('=')
     }
 
-    /**
-     * Prints two columns justified: Left text and Right text.
-     * Example: "1x X-Burguer               R$ 22,00"
-     */
     fun twoColumns(left: String, right: String, fillChar: Char = ' '): EscPosBuilder {
         alignLeft()
         textSizeNormal()
@@ -120,7 +113,6 @@ class EscPosBuilder(private val paperWidthMm: Int = 58) {
         val rightLen = right.length
 
         if (leftLen + rightLen + 1 > maxCharsPerLine) {
-            // Text is too long for a single line, wrap left part and print right on next line
             val maxLeft = maxCharsPerLine - rightLen - 1
             if (maxLeft > 4) {
                 val truncatedLeft = left.take(maxLeft)
@@ -141,9 +133,6 @@ class EscPosBuilder(private val paperWidthMm: Int = 58) {
         return this
     }
 
-    /**
-     * Prints wrapped text with optional left indent for notes and observations.
-     */
     fun wrappedText(content: String, indent: String = ""): EscPosBuilder {
         val usableWidth = maxCharsPerLine - indent.length
         if (usableWidth <= 0) {
@@ -172,9 +161,6 @@ class EscPosBuilder(private val paperWidthMm: Int = 58) {
         return this
     }
 
-    /**
-     * Prints Native ESC/POS standard Model 2 QR Code
-     */
     fun qrCode(data: String, moduleSize: Int = 4): EscPosBuilder {
         if (data.isBlank()) return this
         alignCenter()
@@ -186,42 +172,33 @@ class EscPosBuilder(private val paperWidthMm: Int = 58) {
         val pH = (dataLen / 256).toByte()
 
         // 1. Select QR model (Model 2)
-        // GS ( k 4 0 49 65 n1 n2
-        outputStream.write(byteArrayOf(EscPosCommands.GS, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00))
+        outputStream.write(byteArrayOf(0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00))
 
-        // 2. Set module size (1 to 16, default 4 or 6)
+        // 2. Set module size
         val sizeByte = moduleSize.coerceIn(1, 16).toByte()
-        outputStream.write(byteArrayOf(EscPosCommands.GS, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, sizeByte))
+        outputStream.write(byteArrayOf(0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, sizeByte))
 
-        // 3. Set error correction level (48: L, 49: M, 50: Q, 51: H)
-        outputStream.write(byteArrayOf(EscPosCommands.GS, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x45, 0x31))
+        // 3. Set error correction level
+        outputStream.write(byteArrayOf(0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x45, 0x31))
 
-        // 4. Store QR data in symbol storage
-        // GS ( k pL pH 49 80 48 d1...dk
-        outputStream.write(byteArrayOf(EscPosCommands.GS, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30))
+        // 4. Store QR data
+        outputStream.write(byteArrayOf(0x1D, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30))
         outputStream.write(dataBytes)
 
-        // 5. Print the stored symbol
-        // GS ( k 3 0 49 81 48
-        outputStream.write(byteArrayOf(EscPosCommands.GS, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30))
+        // 5. Print QR symbol
+        outputStream.write(byteArrayOf(0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30))
 
         feed(1)
         alignLeft()
         return this
     }
 
-    /**
-     * Cuts paper with feed
-     */
     fun cut(full: Boolean = false): EscPosBuilder {
         feed(3)
         outputStream.write(if (full) EscPosCommands.CUT_FULL else EscPosCommands.CUT_PARTIAL)
         return this
     }
 
-    /**
-     * Kicks Cash Drawer open
-     */
     fun openCashDrawer(): EscPosBuilder {
         outputStream.write(EscPosCommands.OPEN_DRAWER)
         return this

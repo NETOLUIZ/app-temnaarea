@@ -18,20 +18,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Configurar Gradle 8.11.1
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
+      - name: Dar permissão de execução ao gradlew
+        run: chmod +x gradlew
 
       - name: Compilar APK de Teste (Debug)
-        run: gradle :app:assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace --no-daemon
 
       - name: Compilar AAB para Google Play (Release)
-        run: gradle :app:bundleRelease --stacktrace
+        run: ./gradlew bundleRelease --stacktrace --no-daemon
 
       - name: Salvar APK para Download
         uses: actions/upload-artifact@v4
