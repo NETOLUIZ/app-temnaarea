@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Palette - Tem na Área (Modern Vibrant Restaurant/Tech Orange/Dark Amber & Deep Slate) -->
+    <color name="primary">#FF6B00</color>
+    <color name="primary_dark">#D95300</color>
+    <color name="primary_light">#FF8F3D</color>
+    <color name="secondary">#1E293B</color>
+    <color name="accent">#10B981</color>
+    
+    <!-- Neutral & Surfaces -->
+    <color name="background_light">#F8FAFC</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_muted">#94A3B8</color>
+    <color name="divider">#E2E8F0</color>
+
+    <!-- Status Indicators -->
+    <color name="status_connected">#10B981</color>
+    <color name="status_disconnected">#EF4444</color>
+    <color name="status_pending">#F59E0B</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

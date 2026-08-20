@@ -1,0 +1,52 @@
+name: Build Android App (APK e AAB)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Permite compilar manualmente a qualquer momento pela aba Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Gerar Gradle Wrapper se necessário
+        run: gradle wrapper --gradle-version 8.11.1
+
+      - name: Dar permissão de execução ao gradlew
+        run: chmod +x gradlew
+
+      - name: Compilar APK (Instalável de Teste)
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Compilar AAB (Google Play Release Bundle)
+        run: ./gradlew bundleRelease --stacktrace
+
+      - name: Salvar APK para Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: TemNaArea-APK-Debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Salvar AAB para Download (Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TemNaArea-AAB-Release-GooglePlay
+          path: app/build/outputs/bundle/release/*.aab
+          retention-days: 14

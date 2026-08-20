@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Tem na Área</string>
+    <string name="app_tagline">Gestão Inteligente para Restaurantes e PDV</string>
+    
+    <!-- Navigation & General -->
+    <string name="loading">Carregando sistema...</string>
+    <string name="connection_error">Sem conexão com a internet</string>
+    <string name="connection_error_desc">Verifique sua rede Wi-Fi ou dados móveis para continuar utilizando o Tem na Área.</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="open_settings">Configurações</string>
+
+    <!-- Printer Module -->
+    <string name="printer_settings_title">Configuração de Impressoras</string>
+    <string name="printer_status_connected">Conectada</string>
+    <string name="printer_status_disconnected">Desconectada</string>
+    <string name="printer_status_connecting">Conectando...</string>
+    <string name="printer_search_devices">Procurar Impressoras Bluetooth</string>
+    <string name="printer_paired_devices">Dispositivos Pareados</string>
+    <string name="printer_available_devices">Dispositivos Encontrados</string>
+    <string name="printer_test_print">Imprimir Teste</string>
+    <string name="printer_set_default">Definir como Padrão</string>
+    <string name="printer_disconnect">Desconectar</string>
+    <string name="printer_paper_58mm">58mm (Bobina Padrão)</string>
+    <string name="printer_paper_80mm">80mm (Bobina Larga)</string>
+    <string name="printer_not_configured">Nenhuma impressora configurada.</string>
+    <string name="printer_permission_required">Permissão Bluetooth necessária para localizar e conectar à impressora térmica.</string>
+    <string name="printer_permission_grant">Conceder Permissão</string>
+    <string name="printer_test_success">Teste enviado com sucesso para a impressora!</string>
+    <string name="printer_test_failed">Falha ao imprimir teste: </string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Enforce TLS for all traffic by default -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Specific domain configurations for Tem na Área SaaS -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">temnaarea.site</domain>
+        <domain includeSubdomains="true">temnaarea.com.br</domain>
+        <domain includeSubdomains="true">temnaarea.com</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tem na Área - Teste de Impressão Web & Nativa</title>
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --primary-dark: #D95300;
+            --secondary: #1E293B;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --text: #0F172A;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --green: #10B981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 20px; max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 24px; }
+        .header h1 { color: var(--primary); font-size: 24px; font-weight: 800; }
+        .header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+        .card { background: var(--surface); border-radius: 16px; padding: 18px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 16px; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+        
+        .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-native { background: #DCFCE7; color: #15803D; }
+        .badge-web { background: #E0F2FE; color: #0369A1; }
+
+        .btn { display: block; width: 100%; padding: 12px 16px; border: none; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; text-align: center; margin-top: 10px; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: var(--bg); }
+
+        .radio-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .radio-btn { flex: 1; text-align: center; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .radio-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .log-box { background: #0F172A; color: #38BDF8; font-family: monospace; font-size: 11px; padding: 12px; border-radius: 8px; max-height: 180px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>TEM NA ÁREA</h1>
+        <p>Demonstração dos Dois Modos de Impressão (Web + App Nativo)</p>
+    </div>
+
+    <!-- Status Card -->
+    <div class="card">
+        <div class="card-title">
+            <span>Ambiente Detectado</span>
+            <span id="envBadge" class="badge badge-web">Verificando...</span>
+        </div>
+        <p id="envDescription" style="font-size: 13px; color: var(--muted);">Analisando presença do JavaScript Bridge...</p>
+        <button id="btnOpenSettings" class="btn btn-outline" style="display:none;" onclick="TemNaAreaPrinterClient.openNativeSettings()">⚙️ Abrir Configuração de Impressora no App</button>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="card">
+        <div class="card-title">Modo de Impressão</div>
+        <div class="radio-group">
+            <div class="radio-btn active" onclick="selectMode('AUTO')">Automático (Recomendado)</div>
+            <div class="radio-btn" onclick="selectMode('NATIVE')">Nativo (App)</div>
+            <div class="radio-btn" onclick="selectMode('WEB')">Web (Navegador)</div>
+        </div>
+        <p style="font-size: 12px; color: var(--muted);">No modo automático, o SaaS usa ESC/POS direto dentro do App Android ou a janela padrão de impressão no navegador.</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="card">
+        <div class="card-title">Disparar Impressões de Teste</div>
+
+        <button class="btn btn-primary" onclick="testOrderPrint()">🧾 Imprimir Pedido Completo (#1842)</button>
+        <button class="btn btn-secondary" onclick="testKitchenPrint()">🍳 Imprimir Comanda de Cozinha</button>
+        <button class="btn btn-outline" onclick="testCashClosing()">💰 Imprimir Fechamento de Caixa</button>
+        <button class="btn btn-outline" onclick="testDiagnostic()">⚡ Imprimir Teste de Conexão</button>
+    </div>
+
+    <!-- Live Console Output -->
+    <div class="card">
+        <div class="card-title">Log de Execução</div>
+        <div id="logOutput" class="log-box">Aguardando comando...</div>
+    </div>
+
+    <script src="./temnaarea-printer-sdk.js"></script>
+    <script>
+        function log(msg) {
+            const el = document.getElementById('logOutput');
+            el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent;
+        }
+
+        function checkEnvironment() {
+            const isNative = TemNaAreaPrinterClient.isNativeAvailable();
+            const badge = document.getElementById('envBadge');
+            const desc = document.getElementById('envDescription');
+            const btnSettings = document.getElementById('btnOpenSettings');
+
+            if (isNative) {
+                badge.className = 'badge badge-native';
+                badge.textContent = '🟢 Aplicativo Android Nativo';
+                desc.textContent = 'Bridge ESC/POS ativa. Impressão direta sem intermediários (sem RawBT).';
+                btnSettings.style.display = 'block';
+                log('Ambiente: Android Native App com Bridge ESC/POS ativa.');
+            } else {
+                badge.className = 'badge badge-web';
+                badge.textContent = '🌐 Navegador Web';
+                desc.textContent = 'Executando no Chrome/Edge/Firefox. Usará a janela de impressão do navegador.';
+                btnSettings.style.display = 'none';
+                log('Ambiente: Navegador Web comum. Modo Web Print ativado.');
+            }
+        }
+
+        function selectMode(mode) {
+            document.querySelectorAll('.radio-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            TemNaAreaPrinterClient.setMode(mode);
+            log(`Modo de impressão alterado para: ${mode}`);
+        }
+
+        async function testOrderPrint() {
+            log('Iniciando impressão de pedido #1842...');
+            const order = {
+                orderNumber: "1842",
+                establishmentName: "RESTAURANTE TEM NA ÁREA",
+                establishmentPhone: "(85) 99999-8888",
+                establishmentAddress: "Av. Principal, 1000 - Fortaleza/CE",
+                orderType: "Delivery",
+                customerName: "João da Silva",
+                customerPhone: "(85) 98765-4321",
+                deliveryAddress: "Rua das Flores, 123, Apto 402 - Aldeota",
+                items: [
+                    { name: "X-Burguer Especial", quantity: 2, unitPrice: "18.00", totalPrice: "36.00", notes: "Sem cebola, ponto da carne bem passado" },
+                    { name: "Batata Frita Rústica", quantity: 1, unitPrice: "12.00", totalPrice: "12.00" },
+                    { name: "Refrigerante Lata 350ml", quantity: 2, unitPrice: "6.00", totalPrice: "12.00" }
+                ],
+                subtotal: "60.00",
+                deliveryFee: "5.00",
+                discount: "0.00",
+                total: "65.00",
+                paymentMethod: "PIX",
+                qrCodeData: "00020126360014BR.GOV.BCB.PIX0114+5585999998888520400005303986540565.005802BR5916TEM NA AREA6009FORTALEZA62070503***6304ABCD"
+            };
+
+            const res = await TemNaAreaPrinterClient.printOrder(order);
+            log('Resultado: ' + JSON.stringify(res));
+        }
+
+        async function testKitchenPrint() {
+            log('Iniciando impressão para Cozinha...');
+            const kitchen = {
+                sector: "COZINHA",
+                orderNumber: "1842",
+                tableNumber: "Mesa 05",
+                customerName: "João da Silva",
+                waiterName: "Carlos",
+                items: [
+                    { name: "X-Burguer Especial", quantity: 2, notes: "SEM CEBOLA, BEM PASSADO" },
+                    { name: "Batata Frita Rústica", quantity: 1, notes: "MOLHO A PARTE" }
+                ],
+                generalNotes: "Cliente com urgência."
+            };
+
+            const res = await TemNaAreaPrinterClient.printKitchenOrder(kitchen);
+            log('Resultado Cozinha: ' + JSON.stringify(res));
+        }
+
+        async function testCashClosing() {
+            log('Iniciando impressão de Fechamento de Caixa...');
+            const cash = {
+                establishmentName: "RESTAURANTE TEM NA ÁREA",
+                operatorName: "Mariana Caixa",
+                openingDate: "20/08/2026 08:00",
+                initialCash: "150.00",
+                totalSales: "1.480,50",
+                breakdownByMethod: {
+                    "Dinheiro": "320.00",
+                    "Cartão de Crédito": "650.50",
+                    "Cartão de Débito": "210.00",
+                    "PIX": "300.00"
+                },
+                supplies: "50.00",
+                withdrawals: "100.00",
+                expectedInCash: "420.00",
+                countedInCash: "420.00",
+                difference: "0.00"
+            };
+
+            const res = await TemNaAreaPrinterClient.printCashClosing(cash);
+            log('Resultado Caixa: ' + JSON.stringify(res));
+        }
+
+        async function testDiagnostic() {
+            log('Enviando teste de impressão diagnóstico...');
+            const res = await TemNaAreaPrinterClient.printTest();
+            log('Resultado Teste: ' + JSON.stringify(res));
+        }
+
+        // Run on load
+        window.addEventListener('DOMContentLoaded', checkEnvironment);
+    </script>
+</body>
+</html>
