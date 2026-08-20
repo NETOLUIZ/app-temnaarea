@@ -2,7 +2,7 @@ package com.temnaarea.app.config
 
 object AppConfig {
     // Default production URL for the Tem na Área SaaS
-    const val DEFAULT_PRODUCTION_URL = "https://pdv.temnaarea.site"
+    const val DEFAULT_PRODUCTION_URL = "https://temnaarea.site"
     const val DEFAULT_STAGING_URL = "https://staging.temnaarea.site"
     const val DEFAULT_DEV_URL = "http://10.0.2.2:3000" // Android emulator localhost
 

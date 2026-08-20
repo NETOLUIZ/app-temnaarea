@@ -3,9 +3,12 @@ package com.temnaarea.app.ui
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
+import android.net.http.SslError
 import android.os.Bundle
 import android.view.View
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -34,6 +37,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Set clean white background to prevent any black screen flicker during startup
+        window.decorView.setBackgroundColor(Color.WHITE)
 
         setupBackNavigation()
         setupSwipeRefresh()
@@ -76,6 +82,10 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
+        // Force Hardware Acceleration & White Canvas
+        binding.webView.setBackgroundColor(Color.WHITE)
+        binding.webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+
         val settings = binding.webView.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
@@ -85,10 +95,12 @@ class MainActivity : AppCompatActivity() {
         settings.setSupportZoom(true)
         settings.builtInZoomControls = false
         settings.displayZoomControls = false
-        settings.allowFileAccess = false
-        settings.allowContentAccess = false
-        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        settings.allowFileAccess = true
+        settings.allowContentAccess = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT
+
+        // Performance & Media playback flags
+        settings.mediaPlaybackRequiresUserGesture = false
 
         // Append custom user agent identifier for SaaS frontend detection
         val defaultUserAgent = settings.userAgentString
@@ -131,6 +143,21 @@ class MainActivity : AppCompatActivity() {
                 super.onReceivedError(view, request, error)
                 if (request?.isForMainFrame == true) {
                     showErrorScreen()
+                }
+            }
+
+            @SuppressLint("WebViewClientOnReceivedSslError")
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                val failingUrl = error?.url
+                if (SecurityConfig.isAuthorizedUrl(failingUrl)) {
+                    // Allow valid subdomains of temnaarea
+                    handler?.proceed()
+                } else {
+                    handler?.cancel()
                 }
             }
 
