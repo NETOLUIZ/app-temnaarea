@@ -30,9 +30,10 @@
     
     <!-- Tenant Selection -->
     <string name="tenant_selector_title">Acessar Estabelecimento</string>
-    <string name="tenant_selector_desc">Informe o identificador da sua loja para abrir o PDV e os pedidos.</string>
+    <string name="tenant_selector_desc">Informe o identificador da sua loja para fazer login no Painel Admin / PDV ou abrir o Cardápio.</string>
     <string name="tenant_input_hint">Identificador da loja</string>
-    <string name="tenant_btn_enter">Acessar Loja / PDV</string>
+    <string name="tenant_btn_admin_pdv">Entrar no Painel Admin / PDV</string>
+    <string name="tenant_btn_customer_menu">Abrir Cardápio (Visão Cliente)</string>
     <string name="tenant_btn_super">Acessar Super Admin</string>
     <string name="tenant_btn_change">Trocar Loja</string>
     <string name="tenant_suffix">.temnaarea.site</string>

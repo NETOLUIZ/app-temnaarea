@@ -132,24 +132,35 @@
 
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Enter Button -->
+                    <!-- Enter Admin / PDV Button -->
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEnterTenant"
+                        android:id="@+id/btnEnterAdmin"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginTop="16dp"
                         android:backgroundTint="@color/primary"
-                        android:text="@string/tenant_btn_enter"
+                        android:text="@string/tenant_btn_admin_pdv"
                         android:textColor="@color/white"
                         android:textSize="15sp"
                         android:textStyle="bold"
+                        app:cornerRadius="12dp" />
+
+                    <!-- Open Customer Menu Button -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEnterCustomer"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/tenant_btn_customer_menu"
+                        android:textColor="@color/text_primary"
                         app:cornerRadius="12dp" />
 
                     <!-- Divider -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginVertical="16dp"
+                        android:layout_marginVertical="14dp"
                         android:gravity="center"
                         android:orientation="horizontal">
 
@@ -203,20 +214,6 @@
 
         </LinearLayout>
     </ScrollView>
-
-    <!-- Floating Action Button to Switch Store / Settings when in WebView -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabOptions"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:contentDescription="Opções do App"
-        android:src="@drawable/ic_printer"
-        android:visibility="gone"
-        app:backgroundTint="@color/primary"
-        app:fabSize="mini"
-        app:tint="@color/white" />
 
     <!-- Fullscreen Offline / Error Layout -->
     <LinearLayout

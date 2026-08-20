@@ -98,31 +98,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTenantSelector() {
-        binding.btnEnterTenant.setOnClickListener {
-            val rawInput = binding.etTenantSlug.text?.toString()?.trim() ?: ""
-            if (rawInput.isEmpty()) {
-                binding.tilTenantSlug.error = "Digite o identificador da loja"
-                return@setOnClickListener
-            }
-            binding.tilTenantSlug.error = null
-
-            // Sanitize slug (remove http, slashes, .temnaarea.site if user typed it)
-            val cleanSlug = rawInput
-                .replace("https://", "")
-                .replace("http://", "")
-                .replace(".temnaarea.site", "")
-                .replace(".temnaarea.com.br", "")
-                .replace("/", "")
-                .trim()
-                .lowercase()
-
-            val targetUrl = "https://$cleanSlug.temnaarea.site"
-
-            // Save for future automatic launches
-            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, cleanSlug).apply()
-
+        binding.btnEnterAdmin.setOnClickListener {
+            val slug = getSanitizedSlug() ?: return@setOnClickListener
+            // Save slug for future convenience
+            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, slug).apply()
             hideKeyboard()
-            loadUrl(targetUrl)
+            // Opens Admin Panel / PDV Login Screen
+            loadUrl("https://$slug.temnaarea.site/admin")
+        }
+
+        binding.btnEnterCustomer.setOnClickListener {
+            val slug = getSanitizedSlug() ?: return@setOnClickListener
+            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, slug).apply()
+            hideKeyboard()
+            // Opens Customer Ordering Catalog Screen
+            loadUrl("https://$slug.temnaarea.site")
         }
 
         binding.btnSuperAdmin.setOnClickListener {
@@ -133,46 +123,41 @@ class MainActivity : AppCompatActivity() {
         binding.btnOpenPrinterSettings.setOnClickListener {
             openPrinterSettings()
         }
+    }
 
-        binding.fabOptions.setOnClickListener {
-            showOptionsMenu()
+    private fun getSanitizedSlug(): String? {
+        val rawInput = binding.etTenantSlug.text?.toString()?.trim() ?: ""
+        if (rawInput.isEmpty()) {
+            binding.tilTenantSlug.error = "Digite o identificador da loja"
+            return null
         }
+        binding.tilTenantSlug.error = null
+
+        return rawInput
+            .replace("https://", "")
+            .replace("http://", "")
+            .replace(".temnaarea.site", "")
+            .replace(".temnaarea.com.br", "")
+            .replace("/admin", "")
+            .replace("/", "")
+            .trim()
+            .lowercase()
     }
 
     private fun checkSavedEstablishmentAndLoad() {
         val savedTenant = prefs.getString(AppConfig.KEY_SAVED_TENANT, null)
         if (!savedTenant.isNullOrBlank()) {
             binding.etTenantSlug.setText(savedTenant)
-            loadUrl("https://$savedTenant.temnaarea.site")
-        } else {
-            showTenantSelector()
         }
+        // Always present clean options screen on launch
+        showTenantSelector()
     }
 
     private fun showTenantSelector() {
         binding.swipeRefresh.visibility = View.GONE
         binding.layoutError.visibility = View.GONE
-        binding.fabOptions.visibility = View.GONE
         binding.layoutTenantSelector.visibility = View.VISIBLE
         binding.progressBar.visibility = View.GONE
-    }
-
-    private fun showOptionsMenu() {
-        val options = arrayOf("🖨️ Configurar Impressora Térmica", "🔄 Trocar de Loja / Estabelecimento", "👑 Painel Super Admin")
-        AlertDialog.Builder(this)
-            .setTitle("Opções do Tem na Área")
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> openPrinterSettings()
-                    1 -> {
-                        prefs.edit().remove(AppConfig.KEY_SAVED_TENANT).apply()
-                        showTenantSelector()
-                    }
-                    2 -> loadUrl(AppConfig.SUPER_ADMIN_URL)
-                }
-            }
-            .setNegativeButton("Fechar", null)
-            .show()
     }
 
     private fun openPrinterSettings() {
@@ -306,7 +291,6 @@ class MainActivity : AppCompatActivity() {
         binding.layoutTenantSelector.visibility = View.GONE
         binding.layoutError.visibility = View.GONE
         binding.swipeRefresh.visibility = View.VISIBLE
-        binding.fabOptions.visibility = View.VISIBLE
 
         binding.webView.loadUrl(targetUrl)
     }
@@ -315,7 +299,6 @@ class MainActivity : AppCompatActivity() {
         binding.swipeRefresh.visibility = View.GONE
         binding.layoutTenantSelector.visibility = View.GONE
         binding.layoutError.visibility = View.VISIBLE
-        binding.fabOptions.visibility = View.VISIBLE
         binding.swipeRefresh.isRefreshing = false
         binding.progressBar.visibility = View.GONE
     }
