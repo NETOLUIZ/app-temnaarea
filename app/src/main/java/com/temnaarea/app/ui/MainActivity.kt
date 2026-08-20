@@ -1,6 +1,7 @@
 package com.temnaarea.app.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -8,6 +9,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -15,8 +17,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.temnaarea.app.bridge.TemNaAreaPrinterBridge
 import com.temnaarea.app.config.AppConfig
@@ -28,6 +32,9 @@ import com.temnaarea.app.util.PermissionHelper
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val prefs by lazy { getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE) }
+
+    private var currentLoadedUrl: String? = null
 
     private val bluetoothPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -38,22 +45,28 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Set clean white background to prevent any black screen flicker during startup
+        // Clean background canvas
         window.decorView.setBackgroundColor(Color.WHITE)
 
         setupBackNavigation()
         setupSwipeRefresh()
         setupWebView()
+        setupTenantSelector()
         checkInitialPermissions()
 
-        loadSaaS()
+        checkSavedEstablishmentAndLoad()
     }
 
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (binding.webView.canGoBack()) {
-                    binding.webView.goBack()
+                if (binding.swipeRefresh.visibility == View.VISIBLE) {
+                    if (binding.webView.canGoBack()) {
+                        binding.webView.goBack()
+                    } else {
+                        // Return to store selection screen
+                        showTenantSelector()
+                    }
                 } else {
                     finish()
                 }
@@ -76,13 +89,104 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnRetry.setOnClickListener {
-            loadSaaS()
+            currentLoadedUrl?.let { loadUrl(it) } ?: showTenantSelector()
         }
+
+        binding.btnChangeStoreFromError.setOnClickListener {
+            showTenantSelector()
+        }
+    }
+
+    private fun setupTenantSelector() {
+        binding.btnEnterTenant.setOnClickListener {
+            val rawInput = binding.etTenantSlug.text?.toString()?.trim() ?: ""
+            if (rawInput.isEmpty()) {
+                binding.tilTenantSlug.error = "Digite o identificador da loja"
+                return@setOnClickListener
+            }
+            binding.tilTenantSlug.error = null
+
+            // Sanitize slug (remove http, slashes, .temnaarea.site if user typed it)
+            val cleanSlug = rawInput
+                .replace("https://", "")
+                .replace("http://", "")
+                .replace(".temnaarea.site", "")
+                .replace(".temnaarea.com.br", "")
+                .replace("/", "")
+                .trim()
+                .lowercase()
+
+            val targetUrl = "https://$cleanSlug.temnaarea.site"
+
+            // Save for future automatic launches
+            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, cleanSlug).apply()
+
+            hideKeyboard()
+            loadUrl(targetUrl)
+        }
+
+        binding.btnSuperAdmin.setOnClickListener {
+            hideKeyboard()
+            loadUrl(AppConfig.SUPER_ADMIN_URL)
+        }
+
+        binding.btnOpenPrinterSettings.setOnClickListener {
+            openPrinterSettings()
+        }
+
+        binding.fabOptions.setOnClickListener {
+            showOptionsMenu()
+        }
+    }
+
+    private fun checkSavedEstablishmentAndLoad() {
+        val savedTenant = prefs.getString(AppConfig.KEY_SAVED_TENANT, null)
+        if (!savedTenant.isNullOrBlank()) {
+            binding.etTenantSlug.setText(savedTenant)
+            loadUrl("https://$savedTenant.temnaarea.site")
+        } else {
+            showTenantSelector()
+        }
+    }
+
+    private fun showTenantSelector() {
+        binding.swipeRefresh.visibility = View.GONE
+        binding.layoutError.visibility = View.GONE
+        binding.fabOptions.visibility = View.GONE
+        binding.layoutTenantSelector.visibility = View.VISIBLE
+        binding.progressBar.visibility = View.GONE
+    }
+
+    private fun showOptionsMenu() {
+        val options = arrayOf("🖨️ Configurar Impressora Térmica", "🔄 Trocar de Loja / Estabelecimento", "👑 Painel Super Admin")
+        AlertDialog.Builder(this)
+            .setTitle("Opções do Tem na Área")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> openPrinterSettings()
+                    1 -> {
+                        prefs.edit().remove(AppConfig.KEY_SAVED_TENANT).apply()
+                        showTenantSelector()
+                    }
+                    2 -> loadUrl(AppConfig.SUPER_ADMIN_URL)
+                }
+            }
+            .setNegativeButton("Fechar", null)
+            .show()
+    }
+
+    private fun openPrinterSettings() {
+        val intent = Intent(this, PrinterSettingsActivity::class.java)
+        startActivity(intent)
+    }
+
+    private fun hideKeyboard() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(binding.root.windowToken, 0)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
-        // Force Hardware Acceleration & White Canvas
         binding.webView.setBackgroundColor(Color.WHITE)
         binding.webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
@@ -98,15 +202,13 @@ class MainActivity : AppCompatActivity() {
         settings.allowFileAccess = true
         settings.allowContentAccess = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT
-
-        // Performance & Media playback flags
         settings.mediaPlaybackRequiresUserGesture = false
 
-        // Append custom user agent identifier for SaaS frontend detection
+        // Custom user agent
         val defaultUserAgent = settings.userAgentString
         settings.userAgentString = "$defaultUserAgent TemNaAreaApp/1.0.0 (Android Native App)"
 
-        // Attach Native JavaScript Printer Bridge
+        // Attach JavaScript Bridge
         binding.webView.addJavascriptInterface(
             TemNaAreaPrinterBridge(this),
             AppConfig.JAVASCRIPT_BRIDGE_NAME
@@ -154,7 +256,6 @@ class MainActivity : AppCompatActivity() {
             ) {
                 val failingUrl = error?.url
                 if (SecurityConfig.isAuthorizedUrl(failingUrl)) {
-                    // Allow valid subdomains of temnaarea
                     handler?.proceed()
                 } else {
                     handler?.cancel()
@@ -179,10 +280,10 @@ class MainActivity : AppCompatActivity() {
 
                 // 2. SaaS Whitelist Check
                 if (SecurityConfig.isAuthorizedUrl(url)) {
-                    return false // Let WebView load authorized Tem na Área pages
+                    return false
                 }
 
-                // 3. Any external link: Open in system browser
+                // 3. External link: Open in system browser
                 return try {
                     val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     startActivity(browserIntent)
@@ -194,22 +295,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadSaaS() {
+    private fun loadUrl(targetUrl: String) {
         if (!NetworkUtils.isOnline(this)) {
             showErrorScreen()
             return
         }
 
-        binding.layoutError.visibility = View.GONE
-        binding.webView.visibility = View.VISIBLE
+        currentLoadedUrl = targetUrl
 
-        val targetUrl = AppConfig.DEFAULT_PRODUCTION_URL
+        binding.layoutTenantSelector.visibility = View.GONE
+        binding.layoutError.visibility = View.GONE
+        binding.swipeRefresh.visibility = View.VISIBLE
+        binding.fabOptions.visibility = View.VISIBLE
+
         binding.webView.loadUrl(targetUrl)
     }
 
     private fun showErrorScreen() {
-        binding.webView.visibility = View.GONE
+        binding.swipeRefresh.visibility = View.GONE
+        binding.layoutTenantSelector.visibility = View.GONE
         binding.layoutError.visibility = View.VISIBLE
+        binding.fabOptions.visibility = View.VISIBLE
         binding.swipeRefresh.isRefreshing = false
         binding.progressBar.visibility = View.GONE
     }
@@ -226,3 +332,4 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 }
+
