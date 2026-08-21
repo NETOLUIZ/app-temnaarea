@@ -14,6 +14,23 @@ object ReceiptBuilder {
         return sdf.format(Date())
     }
 
+    private fun parseCurrency(value: String?): Double {
+        if (value.isNullOrBlank()) return 0.0
+        return try {
+            val cleanValue = value.replace("R$", "")
+                .replace(".", "")
+                .replace(",", ".")
+                .trim()
+            cleanValue.toDouble()
+        } catch (_: Exception) {
+            0.0
+        }
+    }
+
+    private fun formatCurrency(value: Double): String {
+        return "%.2f".format(Locale("pt", "BR"), value).replace(".", ",")
+    }
+
     /**
      * Builds Diagnostic Test Print Receipt
      */
@@ -120,7 +137,17 @@ object ReceiptBuilder {
         // Items
         for (item in order.items) {
             val itemQtyName = "${item.quantity}x ${item.name}"
-            builder.twoColumns(itemQtyName, "R$ ${item.totalPrice}")
+            
+            // Fix for zero values: calculate if total is zero but unit exists
+            var displayPrice = item.totalPrice
+            if ((displayPrice == "0.00" || displayPrice == "0,00" || displayPrice.isBlank())) {
+                val unitVal = parseCurrency(item.unitPrice)
+                if (unitVal > 0) {
+                    displayPrice = formatCurrency(unitVal * item.quantity)
+                }
+            }
+            
+            builder.twoColumns(itemQtyName, "R$ $displayPrice")
 
             if (!item.complements.isNullOrEmpty()) {
                 for (complement in item.complements) {
@@ -160,6 +187,14 @@ object ReceiptBuilder {
         }
         if (!order.changeFor.isNullOrBlank()) {
             builder.twoColumns("Troco para:", "R$ ${order.changeFor}")
+            
+            // Calculate and show the change amount
+            val totalVal = parseCurrency(order.total)
+            val changeForVal = parseCurrency(order.changeFor)
+            if (changeForVal > totalVal) {
+                val changeAmount = changeForVal - totalVal
+                builder.bold(true).twoColumns("TROCO:", "R$ ${formatCurrency(changeAmount)}").bold(false)
+            }
         }
 
         if (!order.notes.isNullOrBlank()) {

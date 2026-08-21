@@ -115,11 +115,6 @@ class MainActivity : AppCompatActivity() {
             loadUrl("https://$slug.temnaarea.site")
         }
 
-        binding.btnSuperAdmin.setOnClickListener {
-            hideKeyboard()
-            loadUrl(AppConfig.SUPER_ADMIN_URL)
-        }
-
         binding.btnOpenPrinterSettings.setOnClickListener {
             openPrinterSettings()
         }
@@ -182,8 +177,9 @@ class MainActivity : AppCompatActivity() {
         settings.loadWithOverviewMode = true
         settings.useWideViewPort = true
         settings.setSupportZoom(true)
-        settings.builtInZoomControls = false
+        settings.builtInZoomControls = true
         settings.displayZoomControls = false
+        settings.textZoom = 100
         settings.allowFileAccess = true
         settings.allowContentAccess = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT

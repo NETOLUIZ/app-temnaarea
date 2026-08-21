@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand Palette - Tem na Área (Modern Vibrant Restaurant/Tech Orange/Dark Amber & Deep Slate) -->
-    <color name="primary">#FF6B00</color>
-    <color name="primary_dark">#D95300</color>
-    <color name="primary_light">#FF8F3D</color>
-    <color name="secondary">#1E293B</color>
-    <color name="accent">#10B981</color>
+    <!-- Brand Palette - Tem na Área (Vibrant Graffiti Palette based on logo) -->
+    <color name="primary">#D81B60</color> <!-- Pink/Magenta -->
+    <color name="primary_dark">#AD1457</color>
+    <color name="primary_light">#F06292</color>
+    <color name="secondary">#FFB300</color> <!-- Yellow/Amber -->
+    <color name="accent">#00BCD4</color> <!-- Cyan/Blue -->
     
     <!-- Neutral & Surfaces -->
     <color name="background_light">#F8FAFC</color>
