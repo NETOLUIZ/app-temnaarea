@@ -215,6 +215,7 @@ object ReceiptBuilder {
         builder.alignCenter()
             .textLine("Obrigado pela preferencia!")
             .textLine("Sistema Tem na Area")
+            .textLine("Desenvolvido por KorenTech")
             .cut()
 
         return builder.build()
