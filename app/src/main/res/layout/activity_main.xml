@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@drawable/bg_urban_main"
     android:fitsSystemWindows="true"
     tools:context=".ui.MainActivity">
 
@@ -18,7 +18,8 @@
         <WebView
             android:id="@+id/webView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:background="@color/primary" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -27,10 +28,10 @@
         android:id="@+id/progressBar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
+        android:layout_height="3dp"
         android:indeterminate="false"
         android:max="100"
-        android:progressDrawable="@color/primary"
+        android:progressDrawable="@color/accent_magenta"
         android:visibility="gone" />
 
     <!-- Tenant Selection / Welcome Screen -->
@@ -38,169 +39,252 @@
         android:id="@+id/layoutTenantSelector"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        android:background="@color/background_light">
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Logo & Brand Header -->
-
+            <!-- Logo Header -->
             <ImageView
-                android:layout_width="200dp"
-                android:layout_height="120dp"
+                android:layout_width="220dp"
+                android:layout_height="140dp"
+                android:layout_marginTop="32dp"
                 android:contentDescription="@string/app_name"
                 android:scaleType="centerInside"
                 android:src="@drawable/logo_temnaarea" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/app_name"
-                android:textColor="@color/text_primary"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/welcome_tem_na"
+                    android:textColor="@color/white"
+                    android:textSize="32sp"
+                    android:fontFamily="sans-serif-black"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/welcome_area"
+                    android:textColor="@color/accent_yellow"
+                    android:textSize="32sp"
+                    android:fontFamily="sans-serif-black"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/app_tagline"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textColor="@color/text_sub"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
-            <!-- Card Form -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- Main Card -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                app:cardBackgroundColor="@color/surface_light"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:strokeColor="@color/divider"
-                app:strokeWidth="1dp">
+                android:layout_marginTop="32dp"
+                android:background="@drawable/bg_card_modern"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:elevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="24dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/tenant_selector_title"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                    <View
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_input_field"
+                        android:backgroundTint="@color/accent_yellow"
+                        android:padding="10dp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="@string/tenant_selector_desc"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                    <!-- Overlaid icon for the establishment -->
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="-34dp"
+                        android:src="@drawable/ic_store_modern"
+                        app:tint="@color/primary" />
 
-                    <!-- Input Box -->
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilTenantSlug"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:hint="@string/tenant_input_hint"
-                        app:boxCornerRadiusBottomEnd="12dp"
-                        app:boxCornerRadiusBottomStart="12dp"
-                        app:boxCornerRadiusTopEnd="12dp"
-                        app:boxCornerRadiusTopStart="12dp"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        app:suffixText="@string/tenant_suffix">
+                        android:layout_marginStart="16dp"
+                        android:orientation="vertical">
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etTenantSlug"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tenant_selector_title"
+                            android:textColor="@color/white"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textUri|textNoSuggestions"
-                            android:maxLines="1"
-                            android:textColor="@color/text_primary"
-                            android:textSize="15sp" />
-
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <!-- Enter Admin / PDV Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEnterAdmin"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="16dp"
-                        android:backgroundTint="@color/primary"
-                        android:text="@string/tenant_btn_admin_pdv"
-                        android:textColor="@color/white"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="12dp" />
-
-                    <!-- Open Customer Menu Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEnterCustomer"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/tenant_btn_customer_menu"
-                        android:textColor="@color/text_primary"
-                        app:cornerRadius="12dp" />
-
+                            android:text="@string/tenant_selector_desc"
+                            android:textColor="@color/text_sub"
+                            android:textSize="13sp" />
+                    </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Printer Settings Quick Action -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/tenant_input_hint"
+                    android:textColor="@color/accent_yellow"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- Input Box -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_field"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
+
+                    <EditText
+                        android:id="@+id/etTenantSlug"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="identificador"
+                        android:inputType="textUri|textNoSuggestions"
+                        android:maxLines="1"
+                        android:textColor="@color/white"
+                        android:textColorHint="@color/divider_purple"
+                        android:textSize="16sp" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@color/divider_purple" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/tenant_suffix"
+                        android:textColor="@color/divider_purple"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvInputError"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#FF5252"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <!-- Enter Admin Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnterAdmin"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="24dp"
+                    android:backgroundTint="@color/accent_magenta"
+                    android:text="@string/tenant_btn_admin_pdv"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_admin_lock"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp" />
+
+                <!-- Customer Menu Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnterCustomer"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/tenant_btn_customer_menu"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textAllCaps="false"
+                    app:cornerRadius="16dp"
+                    app:strokeColor="@color/divider_purple"
+                    app:icon="@drawable/ic_menu_eye"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp"
+                    app:iconTint="@color/accent_magenta" />
+
+            </LinearLayout>
+
+            <!-- Printer Settings Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOpenPrinterSettings"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="24dp"
                 android:text="@string/printer_settings_title"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textAllCaps="false"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/divider_purple"
                 app:icon="@drawable/ic_bluetooth"
-                app:iconTint="@color/primary" />
+                app:iconPadding="12dp"
+                app:iconTint="@color/accent_yellow" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="40dp" />
 
         </LinearLayout>
     </ScrollView>
 
-    <!-- Fullscreen Offline / Error Layout -->
+    <!-- Error Layout -->
     <LinearLayout
         android:id="@+id/layoutError"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/background_light"
+        android:background="@color/primary"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:contentDescription="@string/connection_error"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             android:src="@drawable/ic_wifi_off"
-            app:tint="@color/text_muted" />
+            app:tint="@color/text_sub" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="24dp"
             android:text="@string/connection_error"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
+            android:textColor="@color/white"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
@@ -209,33 +293,19 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="@string/connection_error_desc"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/text_sub"
             android:textSize="14sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRetry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="@color/primary"
-            android:paddingHorizontal="24dp"
-            android:paddingVertical="12dp"
+            android:layout_marginTop="32dp"
+            android:backgroundTint="@color/accent_magenta"
+            android:paddingHorizontal="32dp"
             android:text="@string/retry"
-            android:textColor="@color/white"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_refresh"
-            app:iconTint="@color/white" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnChangeStoreFromError"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/tenant_btn_change"
-            android:textColor="@color/primary" />
+            app:cornerRadius="12dp" />
 
     </LinearLayout>
 
 </FrameLayout>
-

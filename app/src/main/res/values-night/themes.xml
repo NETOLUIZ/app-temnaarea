@@ -1,13 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme for Dark Mode. -->
     <style name="Theme.TemNaArea" parent="Theme.Material3.DayNight">
-        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimary">@color/accent_magenta</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/primary_dark</item>
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="android:statusBarColor">#0F172A</item>
+        <item name="colorSecondary">@color/accent_yellow</item>
+        <item name="android:statusBarColor">@color/primary</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/primary</item>
     </style>
 
     <style name="Theme.TemNaArea.NoActionBar" parent="Theme.TemNaArea">

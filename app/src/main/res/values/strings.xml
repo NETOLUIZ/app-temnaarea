@@ -1,7 +1,9 @@
 <resources>
     <string name="app_name">Tem na Área</string>
     <string name="app_tagline">Gestão Inteligente para Restaurantes e PDV</string>
-    
+    <string name="welcome_tem_na">Tem na</string>
+    <string name="welcome_area"> Área</string>
+
     <!-- Navigation & General -->
     <string name="loading">Carregando sistema...</string>
     <string name="connection_error">Sem conexão com a internet</string>

@@ -173,8 +173,11 @@ class TemNaAreaPrinterBridge(private val context: Context) {
      */
     @JavascriptInterface
     fun printOrder(jsonArgs: String): String {
+        android.util.Log.d("TEM_NA_AREA_AUDIT", ">>> RAW PAYLOAD RECEBIDO: $jsonArgs")
         return try {
             val payload = gson.fromJson(jsonArgs, OrderPrintPayload::class.java)
+            android.util.Log.d("TEM_NA_AREA_AUDIT", ">>> PAYLOAD DESSERIALIZADO: Estab=${payload.establishmentName}, Pedido=${payload.orderNumber}, Itens=${payload.items.size}")
+            
             val result = runBlocking { printerManager.printOrder(payload) }
             if (result.isSuccess) {
                 val printResult = PrintResult(

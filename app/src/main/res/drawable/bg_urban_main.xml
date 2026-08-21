@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fundo Roxo Base -->
+    <item>
+        <shape>
+            <solid android:color="#17102F" />
+        </shape>
+    </item>
+
+    <!-- Gradiente sutil para profundidade -->
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:centerColor="#1D163D"
+                android:endColor="#17102F"
+                android:startColor="#251B4D" />
+        </shape>
+    </item>
+</layer-list>

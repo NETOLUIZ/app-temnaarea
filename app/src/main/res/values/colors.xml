@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand Palette - Tem na Área (Vibrant Graffiti Palette based on logo) -->
-    <color name="primary">#D81B60</color> <!-- Pink/Magenta -->
-    <color name="primary_dark">#AD1457</color>
-    <color name="primary_light">#F06292</color>
-    <color name="secondary">#FFB300</color> <!-- Yellow/Amber -->
-    <color name="accent">#00BCD4</color> <!-- Cyan/Blue -->
+    <!-- Paleta 60/30/10 - Tem na Área -->
+    <color name="primary">#17102F</color>       <!-- 60% - Roxo Profundo (Fundo) -->
+    <color name="primary_variant">#231942</color> <!-- Roxo Médio para Cards -->
+    <color name="on_primary">#F7F5FA</color>    <!-- 30% - Lilás Claro/Branco (Textos) -->
+
+    <color name="accent_yellow">#FFD21C</color> <!-- 10% - Destaque Amarelo -->
+    <color name="accent_magenta">#E50068</color> <!-- 10% - Destaque Rosa/Magenta -->
+
+    <color name="surface_dark">#1E163D</color>
+    <color name="text_main">#F7F5FA</color>
+    <color name="text_sub">#B4B0C5</color>
+    <color name="input_bg">#110B24</color>
+    <color name="divider_purple">#3A2F66</color>
     
     <!-- Neutral & Surfaces -->
     <color name="background_light">#F8FAFC</color>

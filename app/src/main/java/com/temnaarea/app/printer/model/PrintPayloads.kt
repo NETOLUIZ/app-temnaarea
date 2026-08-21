@@ -98,10 +98,10 @@ data class OrderItem(
     @SerializedName("quantity")
     val quantity: Int = 1,
 
-    @SerializedName("unitPrice")
+    @SerializedName(value = "unitPrice", alternate = ["price", "preco", "unit_price", "valor"])
     val unitPrice: String? = null,
 
-    @SerializedName("totalPrice")
+    @SerializedName(value = "totalPrice", alternate = ["total", "total_item", "preco_total"])
     val totalPrice: String,
 
     @SerializedName("notes")

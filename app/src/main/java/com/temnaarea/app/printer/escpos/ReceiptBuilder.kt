@@ -138,12 +138,16 @@ object ReceiptBuilder {
         for (item in order.items) {
             val itemQtyName = "${item.quantity}x ${item.name}"
             
+            // Audit Log for each item
+            android.util.Log.d("TEM_NA_AREA_AUDIT", "PROCESSANDO ITEM: ${item.name} | Qtd: ${item.quantity} | Total: ${item.totalPrice} | Unit: ${item.unitPrice}")
+
             // Fix for zero values: calculate if total is zero but unit exists
             var displayPrice = item.totalPrice
             if ((displayPrice == "0.00" || displayPrice == "0,00" || displayPrice.isBlank())) {
                 val unitVal = parseCurrency(item.unitPrice)
                 if (unitVal > 0) {
                     displayPrice = formatCurrency(unitVal * item.quantity)
+                    android.util.Log.i("TEM_NA_AREA_AUDIT", "  -> CORRECAO: Preço recalculado para R$ $displayPrice")
                 }
             }
             

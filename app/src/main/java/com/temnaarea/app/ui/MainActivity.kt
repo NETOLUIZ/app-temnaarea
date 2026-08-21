@@ -76,8 +76,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSwipeRefresh() {
         binding.swipeRefresh.setColorSchemeResources(
-            com.temnaarea.app.R.color.primary,
-            com.temnaarea.app.R.color.secondary
+            com.temnaarea.app.R.color.accent_magenta,
+            com.temnaarea.app.R.color.accent_yellow
         )
         binding.swipeRefresh.setOnRefreshListener {
             if (NetworkUtils.isOnline(this)) {
@@ -92,9 +92,6 @@ class MainActivity : AppCompatActivity() {
             currentLoadedUrl?.let { loadUrl(it) } ?: showTenantSelector()
         }
 
-        binding.btnChangeStoreFromError.setOnClickListener {
-            showTenantSelector()
-        }
     }
 
     private fun setupTenantSelector() {
@@ -123,10 +120,11 @@ class MainActivity : AppCompatActivity() {
     private fun getSanitizedSlug(): String? {
         val rawInput = binding.etTenantSlug.text?.toString()?.trim() ?: ""
         if (rawInput.isEmpty()) {
-            binding.tilTenantSlug.error = "Digite o identificador da loja"
+            binding.tvInputError.text = "Digite o identificador da loja"
+            binding.tvInputError.visibility = View.VISIBLE
             return null
         }
-        binding.tilTenantSlug.error = null
+        binding.tvInputError.visibility = View.GONE
 
         return rawInput
             .replace("https://", "")
