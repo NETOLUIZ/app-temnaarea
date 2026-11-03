@@ -235,6 +235,60 @@
                     app:iconPadding="12dp"
                     app:iconTint="@color/accent_magenta" />
 
+                <!-- Kitchen Button (KDS) -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnterKitchen"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/tenant_btn_kitchen"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textAllCaps="false"
+                    app:cornerRadius="16dp"
+                    app:strokeColor="@color/divider_purple"
+                    app:icon="@drawable/ic_kitchen"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp"
+                    app:iconTint="@color/accent_yellow" />
+
+                <!-- Waiter Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnterWaiter"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/tenant_btn_waiter"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textAllCaps="false"
+                    app:cornerRadius="16dp"
+                    app:strokeColor="@color/divider_purple"
+                    app:icon="@drawable/ic_waiter"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp"
+                    app:iconTint="@color/accent_yellow" />
+
+                <!-- Delivery Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnterDelivery"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/tenant_btn_delivery"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textAllCaps="false"
+                    app:cornerRadius="16dp"
+                    app:strokeColor="@color/divider_purple"
+                    app:icon="@drawable/ic_delivery"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp"
+                    app:iconTint="@color/accent_yellow" />
+
             </LinearLayout>
 
             <!-- Printer Settings Button -->

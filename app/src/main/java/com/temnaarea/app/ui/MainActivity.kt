@@ -112,6 +112,30 @@ class MainActivity : AppCompatActivity() {
             loadUrl("https://$slug.temnaarea.site")
         }
 
+        binding.btnEnterKitchen.setOnClickListener {
+            val slug = getSanitizedSlug() ?: return@setOnClickListener
+            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, slug).apply()
+            hideKeyboard()
+            // Opens Kitchen KDS Display Screen
+            loadUrl("https://$slug.temnaarea.site/cozinha")
+        }
+
+        binding.btnEnterWaiter.setOnClickListener {
+            val slug = getSanitizedSlug() ?: return@setOnClickListener
+            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, slug).apply()
+            hideKeyboard()
+            // Opens Waiter Ordering Screen
+            loadUrl("https://$slug.temnaarea.site/garcom")
+        }
+
+        binding.btnEnterDelivery.setOnClickListener {
+            val slug = getSanitizedSlug() ?: return@setOnClickListener
+            prefs.edit().putString(AppConfig.KEY_SAVED_TENANT, slug).apply()
+            hideKeyboard()
+            // Opens Delivery Driver Screen
+            loadUrl("https://$slug.temnaarea.site/entregador")
+        }
+
         binding.btnOpenPrinterSettings.setOnClickListener {
             openPrinterSettings()
         }
@@ -132,6 +156,9 @@ class MainActivity : AppCompatActivity() {
             .replace(".temnaarea.site", "")
             .replace(".temnaarea.com.br", "")
             .replace("/admin", "")
+            .replace("/cozinha", "")
+            .replace("/garcom", "")
+            .replace("/entregador", "")
             .replace("/", "")
             .trim()
             .lowercase()

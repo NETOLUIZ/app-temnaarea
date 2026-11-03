@@ -36,6 +36,9 @@
     <string name="tenant_input_hint">Identificador da loja</string>
     <string name="tenant_btn_admin_pdv">Entrar no Painel Admin / PDV</string>
     <string name="tenant_btn_customer_menu">Abrir Cardápio (Visão Cliente)</string>
+    <string name="tenant_btn_kitchen">Painel Cozinha (KDS)</string>
+    <string name="tenant_btn_waiter">Painel Garçom</string>
+    <string name="tenant_btn_delivery">Painel Entregador</string>
     <string name="tenant_btn_super">Acessar Super Admin</string>
     <string name="tenant_btn_change">Trocar Loja</string>
     <string name="tenant_suffix">.temnaarea.site</string>
