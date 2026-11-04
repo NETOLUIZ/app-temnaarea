@@ -3,7 +3,11 @@ name: Build Android App (APK e AAB)
 on:
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -42,3 +46,12 @@ jobs:
           name: TemNaArea-AAB-Release-GooglePlay
           path: app/build/outputs/bundle/release/*.aab
           retention-days: 14
+
+      - name: Criar Release no GitHub com o APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab
+          generate_release_notes: true
